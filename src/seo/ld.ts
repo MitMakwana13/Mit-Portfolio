@@ -50,6 +50,8 @@ const website = () => ({
   '@id': WEBSITE_ID,
   url: SITE,
   name: NAME,
+  // Google takes the site name shown in results from here; without it a vercel.app site shows as "Vercel".
+  alternateName: `${NAME} portfolio`,
   description: HOME_DESCRIPTION,
   inLanguage: 'en',
   publisher: { '@id': PERSON_ID },
