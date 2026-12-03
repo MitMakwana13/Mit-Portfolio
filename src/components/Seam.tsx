@@ -42,7 +42,8 @@ export default function Seam({ ink, at = 'top', over }: { ink: 'blue' | 'pink'; 
     const ctx = gsap.context(() => {
       const st = { trigger: el, start: 'top bottom', end: 'top 35%', scrub: 0.6 };
       // The solid ink creeps out ahead of the colour field as the seam comes up the screen.
-      gsap.fromTo('.seam-a', { clipPath: at === 'top' ? 'inset(65% 0 0 0)' : 'inset(0 0 65% 0)' }, { clipPath: 'inset(0% 0 0% 0)', ease: 'none', scrollTrigger: st });
+      // Not on touch screens: animating a clip on a masked layer repaints it every scroll frame.
+      if (!window.matchMedia('(pointer: coarse)').matches) gsap.fromTo('.seam-a', { clipPath: at === 'top' ? 'inset(65% 0 0 0)' : 'inset(0 0 65% 0)' }, { clipPath: 'inset(0% 0 0% 0)', ease: 'none', scrollTrigger: st });
       // The second plate starts well out of register and stops just short of it.
       gsap.fromTo('.seam-b', { x: 9, y: at === 'top' ? -6 : 6 }, { x: 1.5, y: at === 'top' ? -1 : 1, ease: 'none', scrollTrigger: st });
     }, el);

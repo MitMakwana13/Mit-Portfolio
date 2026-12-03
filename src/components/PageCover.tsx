@@ -114,7 +114,8 @@ function makePrinter(canvas: HTMLCanvasElement): Printer | null {
 
   return {
     size: () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones draw the ink at 1x: a full-screen shader at 3x is more than their GPUs can turn in a frame.
+      const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1 : 2);
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);

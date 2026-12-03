@@ -222,6 +222,17 @@
       opacity: 0.08;
     }
   }
+  /*
+    Touch screens: a multiply blend on a fixed layer makes the browser re-blend
+    the whole screen on every scroll frame (iOS Safari especially). A plain
+    overlay at lower strength reads the same on paper and costs nothing.
+  */
+  @media (pointer: coarse) {
+    .grain {
+      mix-blend-mode: normal;
+      opacity: 0.05;
+    }
+  }
 
   /* Torn/perforated receipt edge. */
   .perforated {

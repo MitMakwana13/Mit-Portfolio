@@ -116,6 +116,10 @@ const hex = (h: string) => {
 
 // Canvas pixels per CSS pixel, and the halftone cell size in canvas pixels.
 const RES = 1;
+// Phones: the ink is drawn at half resolution (the halftone dots stay the same size), at most
+// 30 times a second, and holds still while the page is being scrolled, so scrolling gets the GPU.
+const LITE = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+const LITE_RES = 0.5;
 const DOT = 6;
 
 function drawName(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -232,9 +236,10 @@ export default function InkHero() {
       const rect = canvas.getBoundingClientRect();
       cssW = rect.width;
       cssH = rect.height;
-      canvas.width = Math.max(1, Math.round(cssW * RES));
-      canvas.height = Math.max(1, Math.round(cssH * RES));
-      gl.uniform1f(uCell, DOT * RES);
+      const res = LITE ? LITE_RES : RES;
+      canvas.width = Math.max(1, Math.round(cssW * res));
+      canvas.height = Math.max(1, Math.round(cssH * res));
+      gl.uniform1f(uCell, DOT * res);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       const scale = Math.min(2, window.devicePixelRatio || 1);
@@ -340,8 +345,20 @@ export default function InkHero() {
     let raf = 0;
     let visible = true;
     let last = performance.now();
+    let lastDraw = 0;
+    let scrolling = false;
+    let scrollTimer = 0;
     const frame = (now: number) => {
       raf = 0;
+      if (LITE) {
+        // Picked up again by kick() once the scroll settles.
+        if (scrolling) return;
+        if (now - lastDraw < 32) {
+          if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+          return;
+        }
+        lastDraw = now;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = (now - start) / 1000;
@@ -380,6 +397,15 @@ export default function InkHero() {
     io.observe(canvas);
     const onVis = () => kick();
     document.addEventListener('visibilitychange', onVis);
+    const onScroll = () => {
+      scrolling = true;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        kick();
+      }, 160);
+    };
+    if (LITE) window.addEventListener('scroll', onScroll, { passive: true });
 
     let resizeTimer = 0;
     const onResize = () => {
@@ -414,6 +440,8 @@ export default function InkHero() {
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(scrollTimer);
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
       host.removeEventListener('pointerdown', onDown);
