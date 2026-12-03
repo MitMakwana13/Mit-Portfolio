@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import type { Draggable } from 'gsap/Draggable';
 import { play } from '../lib/sound';
@@ -46,6 +46,23 @@ function Plates({ name, alt, className = '', cursor }: { name: string; alt: stri
 
 export default function OffTheClock() {
   const root = useRef<HTMLElement>(null);
+  // iOS asks before a page may read tilt, so there the visitor turns it on with a tap.
+  const startTilt = useRef<(() => void) | null>(null);
+  const [tiltAsk, setTiltAsk] = useState<'hidden' | 'ask' | 'on' | 'denied'>('hidden');
+
+  const askTilt = async () => {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<'granted' | 'denied'> };
+    try {
+      const answer = await DOE.requestPermission?.();
+      if (answer === 'granted') {
+        startTilt.current?.();
+        setTiltAsk('on');
+        play('squish');
+      } else setTiltAsk('denied');
+    } catch {
+      setTiltAsk('denied');
+    }
+  };
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -211,11 +228,13 @@ export default function OffTheClock() {
     portrait.addEventListener('pointerup', onUp);
     portrait.addEventListener('pointercancel', onUp);
 
-    // Phones that report tilt without asking (Android) also let the pink plate lean with the
-    // phone. iOS needs a permission prompt for this, so there it is simply left out.
+    // On a phone the pink plate also leans as the phone tilts. Android reports tilt freely;
+    // iOS only after the visitor allows it, from the "Tilt it too" button under the portrait.
     let stopTilt = () => {};
     const DOE = window.DeviceOrientationEvent as (typeof DeviceOrientationEvent & { requestPermission?: unknown }) | undefined;
-    if (DOE && typeof DOE.requestPermission !== 'function' && window.matchMedia('(pointer: coarse)').matches) {
+    const needsAsk = !!DOE && typeof DOE.requestPermission === 'function';
+    const tilt = () => {
+      stopTilt();
       let base: { b: number; g: number } | null = null;
       const lean = gsap.utils.clamp(-4, 4);
       const onTilt = (e: DeviceOrientationEvent) => {
@@ -240,10 +259,17 @@ export default function OffTheClock() {
         io.disconnect();
         window.removeEventListener('deviceorientation', onTilt);
       };
+    };
+    if (DOE && window.matchMedia('(pointer: coarse)').matches) {
+      if (needsAsk) {
+        startTilt.current = tilt;
+        setTiltAsk('ask');
+      } else tilt();
     }
 
     return () => {
       stopTilt();
+      startTilt.current = null;
       portrait.removeEventListener('pointerdown', onDown);
       portrait.removeEventListener('pointermove', onMove);
       portrait.removeEventListener('pointerleave', onLeave);
@@ -266,8 +292,17 @@ export default function OffTheClock() {
           />
           <figcaption className="pixel mt-3 text-[14px] text-blue">
             Two plates, blue and pink. <span className="pointer-coarse:hidden">Move over it.</span>
-            <span className="hidden pointer-coarse:inline">Slide across it.</span>
+            <span className="hidden pointer-coarse:inline">{tiltAsk === 'on' ? 'Slide across it, or tilt your phone.' : 'Slide across it.'}</span>
           </figcaption>
+          {tiltAsk === 'ask' && (
+            <button
+              type="button"
+              onClick={askTilt}
+              className="pixel mt-3 inline-flex min-h-11 items-center rounded-full bg-paper px-4 text-[14px] text-blue shadow-[0_0_0_1.5px_rgba(48,73,224,0.35),3px_3px_0_0_#ff4fa3] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[0_0_0_1.5px_rgba(48,73,224,0.35),1px_1px_0_0_#ff4fa3]"
+            >
+              Tilt it too
+            </button>
+          )}
         </figure>
 
         <div className="col-span-12 flex flex-col justify-between gap-10 lg:col-span-5 lg:col-start-8 lg:pb-[2.4em]">
