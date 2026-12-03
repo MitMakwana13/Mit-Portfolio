@@ -1,103 +1,266 @@
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
+@import "@fontsource/pixelify-sans/400.css";
+@import "@fontsource/pixelify-sans/600.css";
 @import "tailwindcss";
 
+/*
+  Riso zine tokens.
+  Two spot inks on paper. Where they overlap they multiply into violet,
+  exactly like a two-drum risograph print.
+*/
 @theme {
-  --font-display: "Clash Display", sans-serif;
-  --font-sans: "Satoshi", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+
+  --color-paper: #f1f0ec;
+  --color-blue: #3049e0;
+  --color-pink: #ff4fa3;
+  --color-ink: #141e70;
+  --color-violet: #2e1587;
+  --color-blush: #ffd9ea;
+
+  --ease-print: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/*
+  Two kinds of reader. "hoverful": a mouse on a wide screen, where the work list
+  floats a print beside the cursor. "hoverless": a finger, or any narrow screen,
+  where every print sits in its row instead. Keep these two queries in sync with
+  HOVERLESS in WorkIndex.tsx.
+*/
+@custom-variant hoverful (@media (min-width: 64rem) and (hover: hover));
+@custom-variant hoverless (@media (max-width: 63.999rem), (hover: none));
 
 @layer base {
   :root {
-    --background: #ffffff;
-    --foreground: #0a0a0a;
-    --accent: #0ea5e9;
-    --muted: #666666;
-    --card: #f5f5f5;
-    --border: rgba(0, 0, 0, 0.1);
+    /* How far fixed chrome sits from the screen edge. */
+    --edge: clamp(12px, 1.4vw, 24px);
   }
 
-  .dark {
-    --background: #0a0a0a;
-    --foreground: #ffffff;
-    --accent: #6ee7f7;
-    --muted: #a3a3a3;
-    --card: #111111;
-    --border: rgba(255, 255, 255, 0.1);
+  html {
+    /* Paper, with the slow density mottle of a real sheet under everything. */
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.62  0 0 0 0 0.55  0 0 0 0 0.44  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+    background-size: 900px 900px;
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped,
+  html.is-loading {
+    overflow: hidden;
   }
 
   body {
-    @apply antialiased transition-colors duration-300 font-sans;
-    background-color: var(--background);
-    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 0.55vw + 9px, 19px);
+    line-height: 1.5;
+    font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
   }
 
-  * {
-    border-color: var(--border);
+  /*
+    Prints are allowed to run off the sheet (ghost plates, stamps, big type mid-animation),
+    but never to widen it: on phones one stray pixel past the edge zooms the whole page out.
+    clip, not hidden, so nothing inside becomes a scroll container and sticky still works.
+  */
+  #main {
+    overflow-x: clip;
+  }
+
+  html.ink-cursor,
+  html.ink-cursor * {
+    cursor: none !important;
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: #fff;
+    background: var(--color-pink);
+    color: var(--color-paper);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Two-ink focus ring: blue inside pink, so it shows on paper, blue and pink alike. */
+  :focus-visible {
+    outline: 3px solid var(--color-pink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-blue);
+    border-radius: 2px;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@layer components {
+  /* Condensed display voice: Bricolage at its narrowest, heaviest cut. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+  }
+  /* Engines that ignore the width axis: normal-width glyphs need normal tracking. */
+  html.no-wdth .display,
+  html.no-wdth [class*="tracking-[-0.0"] {
+    letter-spacing: -0.005em;
   }
 
-  /* Animations */
-  @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
+  /* A list set as running type, items split by pink slashes, like a colophon. */
+  .slash-list > li {
+    display: inline;
+    white-space: nowrap;
+  }
+  /* The slash rides at the end of the line, never the start of the next. */
+  .slash-list > li:not(:last-child)::after {
+    content: "/";
+    margin: 0 0.1em 0 0.34em;
+    color: var(--color-pink);
+    font-weight: 400;
+  }
+  .slash-list > li:not(:last-child) {
+    margin-right: 0.24em;
+  }
+
+  /* The sound toggle's level meter. Flat when off. */
+  .sound-bar {
+    height: 3px;
+    transition: height 0.3s var(--ease-print);
+  }
+  .sound-on .sound-bar {
+    animation: sound-level 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes sound-level {
+    0% { height: 3px; }
+    35% { height: 14px; }
+    70% { height: 6px; }
+    100% { height: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sound-on .sound-bar { animation: none; height: 10px; }
+  }
+
+  /*
+    Depth the riso way: no blurred shadow, just a second plate printed a few
+    pixels out of register behind the piece. Tween --plate-x/--plate-y to lift it.
+  */
+  .plate {
+    box-shadow: var(--plate-x, 4px) var(--plate-y, 4px) 0 0 var(--plate-ink, var(--color-pink));
+  }
+  .plate-blue {
+    --plate-ink: var(--color-blue);
+  }
+
+  /* Numbers that carry proof: Pixelify's 5 reads as S, so figures use the sans at tabular width. */
+  .pixel-num {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  /* The machine voice. Used only where a computer is talking: numbers, logs, receipts. */
+  .pixel {
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Underline that draws itself in pink ink. */
+  .ink-link {
+    background-image: linear-gradient(var(--color-pink), var(--color-pink));
+    background-size: 0% 0.12em;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-print);
+  }
+  .ink-link:hover,
+  .ink-link:focus-visible {
+    background-size: 100% 0.12em;
+  }
+
+  /* Paper grain over everything, like ink sitting in fibres. */
+  .grain {
+    pointer-events: none;
+    position: fixed;
+    inset: -50%;
+    z-index: 60;
+    /* Warm fibre, not blue noise: a cool grain was turning the paper screen-grey. */
+    opacity: 0.11;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.46  0 0 0 0 0.38  0 0 0 0 0.27  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    /* Static: real paper does not boil. */
+  }
+
+  /*
+    Phones: a sheet twice the screen in each direction, multiplied over every
+    scrolled pixel, is a lot of GPU for a texture nobody can see move. Cover
+    the screen only, and a touch lighter to match the smaller, denser pixels.
+  */
+  @media (max-width: 63.999rem), (hover: none) {
+    .grain {
+      inset: 0;
+      opacity: 0.08;
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  /* Torn/perforated receipt edge. */
+  .perforated {
+    --tooth: 14px;
+    -webkit-mask:
+      radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / var(--tooth) 10px repeat-x,
+      radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / var(--tooth) 10px repeat-x,
+      linear-gradient(#000, #000) center / 100% calc(100% - 20px) no-repeat;
+    mask:
+      radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / var(--tooth) 10px repeat-x,
+      radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / var(--tooth) 10px repeat-x,
+      linear-gradient(#000, #000) center / 100% calc(100% - 20px) no-repeat;
   }
 
-  @keyframes scaleUp {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
+  .riso-img {
+    filter: url(#riso);
+  }
+  .riso-img-dark {
+    filter: url(#riso-dark);
   }
 
-  .animate-fade-up {
-    animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
+}
 
-  .animate-fade-in {
-    animation: fadeIn 0.8s ease-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
-
-  .animate-scale-up {
-    animation: scaleUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .reveal-hidden {
-    opacity: 0;
-  }
-
-  /* Staggered delays */
-  .delay-100 { animation-delay: 100ms; }
-  .delay-200 { animation-delay: 200ms; }
-  .delay-300 { animation-delay: 300ms; }
-  .delay-400 { animation-delay: 400ms; }
-  .delay-500 { animation-delay: 500ms; }
 }

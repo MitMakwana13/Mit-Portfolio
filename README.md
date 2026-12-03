@@ -1,32 +1,27 @@
-# Mit Makwana — AI Agents & Automation Systems
+# Mit Makwana — Portfolio
 
 > **Live URL:** [mit-portfolio-nu.vercel.app](https://mit-portfolio-nu.vercel.app/)
 
 ## Positioning
 
-I ship AI agents and automation systems that take repetitive work off your team. Customer support, lead qualification, document Q&A, internal automation — built in 2 to 4 weeks, deployed to your cloud.
+AI engineer on the path to Chief AI Officer. I build AI and software that pays for itself, and switch AI off where it doesn't: a home-care agency has run on my system for six months, and six client websites are live.
+
+## Design
+
+A two-ink risograph zine: riso blue (#3049E0) and fluorescent pink (#FF4FA3) on paper, overprinting to violet where they meet.
+
+- **Hero:** a live WebGL print. The name is ordered-dithered in blue; a pink ink blob follows the cursor, fast moves leave a misregistered ghost, and clicks print ink drops.
+- **Type:** Bricolage Grotesque (condensed, for Mit's voice) and Pixelify Sans (for the machine's voice: receipts, logs, numbers).
+- **Sections:** hero, manifesto with ink-slab line reveal, 99 Care "receipt" that prints as you scroll, work index with riso-filtered hover previews, stacked principle sheets, log and toolkit, contact with draggable stickers.
+- Desktop first, fully responsive, respects reduced motion.
 
 ## Tech Stack
 
-- **Frontend:** React 19 + TypeScript
-- **Build:** Vite 8
-- **Styling:** Tailwind CSS 4 with `@theme` (Satoshi, Clash Display, JetBrains Mono)
-- **Icons:** Lucide React
-- **Animations:** CSS transitions + React Intersection Observer
+- **Frontend:** React 19 + TypeScript, Vite 8, Tailwind CSS 4
+- **Motion:** GSAP + ScrollTrigger, Lenis smooth scroll, raw WebGL for the hero
+- **Fonts:** self-hosted via Fontsource (no third-party font requests)
 - **Deploy:** Vercel (free tier, CI/CD via `main` branch)
 - **Cost:** $0/month — fully static, no backend, no API keys
-
-## Sections
-
-1. **Hero** — Outcome-focused positioning + live static WhatsApp chat mockup
-2. **Offers** — 4 productized services (Customer Support Agent, Lead Agent, Knowledge Agent, Custom Build)
-3. **Interactive Demos** — Tabbed static simulations: AI Receptionist, RAG Knowledge Agent, Automation Workflow
-4. **Case Studies** — 5 real/representative projects with Problem → Solution → Technical Decision structure
-5. **Process** — Discovery → Quote → Build engagement model
-6. **Experience** — Education + internship timeline
-7. **Proof** — Verified credentials, tech stack, direct links (Resume, GitHub, LinkedIn)
-8. **FAQ** — 9 real buyer objections answered honestly
-9. **Footer** — CTA + contact links + site navigation
 
 ## Local Setup
 
