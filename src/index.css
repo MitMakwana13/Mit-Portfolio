@@ -45,6 +45,9 @@
     background-size: 900px 900px;
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
+    /* The scrollbar is printed too: a slim blue bar on the paper, not the system's grey. */
+    scrollbar-color: var(--color-blue) var(--color-paper);
+    scrollbar-width: thin;
   }
 
   html.lenis,
