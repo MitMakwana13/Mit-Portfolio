@@ -45,9 +45,11 @@
     background-size: 900px 900px;
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
-    /* The scrollbar is printed too: a slim blue bar on the paper, not the system's grey. */
-    scrollbar-color: var(--color-blue) var(--color-paper);
-    scrollbar-width: thin;
+    /* No scrollbar strip: the print runs to the edge of the screen. Scrolling works as usual. */
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   html.lenis,
@@ -225,16 +227,6 @@
     height: 16px;
     background: inherit;
     clip-path: polygon(0 0, 100% 0, 8% 100%);
-  }
-
-  /* Figures that carry proof get a flat of pink under them, a second pass of the press. */
-  .fig {
-    font-weight: 650;
-    padding: 0 0.12em;
-    margin: 0 -0.04em;
-    background: linear-gradient(var(--color-pink), var(--color-pink)) 0 88% / 100% 0.5em no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 
   /* Numbers that carry proof: Pixelify's 5 reads as S, so figures use the sans at tabular width. */

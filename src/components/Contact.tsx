@@ -3,7 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { play } from '../lib/sound';
 import { gsap } from 'gsap';
 import { drop } from '../lib/teardown';
-import { DROP, LIFT } from '../lib/motion';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DROP, FEED, LIFT } from '../lib/motion';
 import { buzz, holdToPick, SNAP } from '../lib/haptics';
 import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../data';
 
@@ -322,7 +323,75 @@ function Playground() {
   );
 }
 
-const HEADLINE = "Let's build the useful kind";
+// A marker loop drawn around one word as the section comes into view, like a note on a proof.
+function Scribble() {
+  const svg = useRef<SVGSVGElement>(null);
+  const path = useRef<SVGPathElement>(null);
+  useLayoutEffect(() => {
+    const el = path.current;
+    const root = svg.current;
+    if (!el || !root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.strokeDasharray = 'none';
+      return;
+    }
+    // Hidden until it is drawn: one dash far longer than the loop, pushed fully off the path.
+    el.style.strokeDasharray = '100000px';
+    el.style.strokeDashoffset = '100000px';
+
+    // The stroke ignores the stretch of the SVG, so measure the loop at its on-screen size.
+    // Rounding up is safe: the pen just finishes a touch early.
+    const reach = () => {
+      const m = el.getScreenCTM();
+      const k = m ? Math.max(1, Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) : 1;
+      return Math.ceil(el.getTotalLength() * k) + 8;
+    };
+
+    const ctx = gsap.context(() => {}, root);
+    // The pen moves at one steady speed, then the dash is dropped so the finished loop is whole.
+    const draw = () => {
+      const d = reach();
+      el.style.strokeDasharray = `${d}px`;
+      gsap.fromTo(
+        el,
+        { strokeDashoffset: d },
+        { strokeDashoffset: 0, duration: 0.9, ease: FEED, onComplete: () => { el.style.strokeDasharray = 'none'; } },
+      );
+    };
+    ctx.add(() => {
+      ScrollTrigger.create({ trigger: root, start: 'top 80%', once: true, onEnter: () => ctx.add(draw) });
+    });
+    return () => drop(ctx);
+  }, []);
+  return (
+    <svg
+      ref={svg}
+      aria-hidden="true"
+      viewBox="0 0 400 160"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute left-[-9%] top-[-14%] h-[128%] w-[118%] overflow-visible"
+    >
+      <defs>
+        {/* Noise nudges the line a few units either way, so it wobbles like a felt tip on rough paper. */}
+        <filter id="marker-wobble" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <path
+        ref={path}
+        d="M232 18 C150 6 46 18 20 62 C-2 102 70 142 196 144 C312 146 392 120 386 74 C380 30 300 10 214 14 C170 16 128 24 96 34"
+        fill="none"
+        stroke="#141e70"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        filter="url(#marker-wobble)"
+      />
+    </svg>
+  );
+}
 
 // The tear-off strip along the bottom of the flyer: take one and you have the address.
 const TABS = [
@@ -342,17 +411,6 @@ export default function Contact() {
     if (!root) return;
     const ctx = gsap.context(() => {}, root);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // The headline is printed over a paper underbase. As it comes in, the underbase plate
-    // drops into place, and stops a hair out of register, as a real second pass does.
-    if (!reduce) {
-      ctx.add(() => {
-        gsap.fromTo(
-          '[data-under]',
-          { '--ux': '-0.2em', '--uy': '0.16em' },
-          { '--ux': '-0.022em', '--uy': '-0.017em', ease: DROP, duration: 0.42, scrollTrigger: { trigger: '[data-under]', start: 'top 82%', once: true } },
-        );
-      });
-    }
     stamp.current = () => {
       if (reduce) return;
       ctx.add(() => {
@@ -391,17 +449,13 @@ export default function Contact() {
     <section ref={section} id="contact" aria-labelledby="contact-title" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-pink text-ink">
 
       <div className="pointer-events-none flex flex-1 flex-col px-[2.2vw] lg:relative pt-[clamp(110px,16vh,190px)]">
-        {/* Blue over a paper underbase: blue where it lands on paper, violet where it lands on pink. */}
-        <h2 id="contact-title" className="display relative max-w-[10ch] text-[clamp(72px,10.4vw,200px)]">
-          <span
-            aria-hidden="true"
-            data-under
-            className="absolute inset-0 text-paper"
-            style={{ '--ux': '-0.022em', '--uy': '-0.017em', transform: 'translate(var(--ux), var(--uy))' } as CSSProperties}
-          >
-            {HEADLINE}
-          </span>
-          <span className="relative text-blue mix-blend-multiply">{HEADLINE}</span>
+        <h2 id="contact-title" className="display max-w-[10ch] text-[clamp(72px,10.4vw,200px)] text-blue mix-blend-multiply">
+          Let's build the{' '}
+          <span className="relative inline-block">
+            useful
+            <Scribble />
+          </span>{' '}
+          kind
         </h2>
 
         <p className="mt-8 max-w-[34ch] text-[clamp(18px,1.4vw,24px)] font-medium leading-[1.4] max-sm:mt-5">
