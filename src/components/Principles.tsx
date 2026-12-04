@@ -71,10 +71,15 @@ export default function Principles() {
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Phones: a sheet that scales on every scroll frame is re-rasterized every frame, masked and
+    // blended pictogram included. There each sheet is rasterized once and only moved by the GPU,
+    // and the pictogram prints into register once as it arrives instead of following the scroll.
+    const lite = window.matchMedia('(pointer: coarse)').matches;
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.pr-card');
       cards.forEach((card, i) => {
         const next = cards[i + 1];
+        if (lite) gsap.set(card, { willChange: 'transform' });
         if (next) {
           // As the next sheet lands, this one sinks back into the pile.
           gsap.to(card, {
@@ -84,10 +89,13 @@ export default function Principles() {
             scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 12%', scrub: true },
           });
         }
-        const st = { trigger: card, start: 'top bottom', end: 'top 15%', scrub: true };
-        gsap.fromTo(card.querySelector('.pr-shape'), { rotate: -14, scale: 0.8 }, { rotate: 0, scale: 1, ease: 'none', scrollTrigger: st });
+        const st = lite
+          ? { trigger: card, start: 'top 85%', once: true }
+          : { trigger: card, start: 'top bottom', end: 'top 15%', scrub: true };
+        const tween = lite ? { duration: 0.9, ease: 'expo.out' } : { ease: 'none' };
+        gsap.fromTo(card.querySelector('.pr-shape'), { rotate: -14, scale: 0.8 }, { rotate: 0, scale: 1, ...tween, scrollTrigger: st });
         // The second plate drifts into register as the sheet settles; it stops just short, as real riso does.
-        gsap.fromTo(card.querySelector('.pr-plate-b'), { x: -60, y: 40 }, { x: -14, y: 10, ease: 'none', scrollTrigger: st });
+        gsap.fromTo(card.querySelector('.pr-plate-b'), { x: -60, y: 40 }, { x: -14, y: 10, ...tween, scrollTrigger: st });
       });
     }, root.current!);
     return () => ctx.revert();
