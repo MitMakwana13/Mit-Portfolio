@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import { answers } from '../seo/answers';
 import type { Part } from '../seo/answers';
 import { LIFT } from '../lib/motion';
@@ -40,7 +41,7 @@ export default function Answers() {
         { '--plate-x': '8px', '--plate-y': '8px', duration: 0.6, ease: LIFT, scrollTrigger: { trigger: '.aq-sheet', start: 'top 82%', once: true } },
       );
     }, root.current!);
-    return () => ctx.revert();
+    return () => drop(ctx);
   }, []);
 
   return (

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 
 /*
   Where one colour field meets the next, the ink doesn't stop on a ruled line:
@@ -47,7 +48,7 @@ export default function Seam({ ink, at = 'top', over }: { ink: 'blue' | 'pink'; 
       // The second plate starts well out of register and stops just short of it.
       gsap.fromTo('.seam-b', { x: 9, y: at === 'top' ? -6 : 6 }, { x: 1.5, y: at === 'top' ? -1 : 1, ease: 'none', scrollTrigger: st });
     }, el);
-    return () => ctx.revert();
+    return () => drop(ctx);
   }, [at]);
 
   const mask = (scale: number) => ({

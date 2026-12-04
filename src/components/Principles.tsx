@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import { principles } from '../data';
 
 /*
@@ -98,7 +99,7 @@ export default function Principles() {
         gsap.fromTo(card.querySelector('.pr-plate-b'), { x: -60, y: 40 }, { x: -14, y: 10, ...tween, scrollTrigger: st });
       });
     }, root.current!);
-    return () => ctx.revert();
+    return () => drop(ctx);
   }, []);
 
   return (

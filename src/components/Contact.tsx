@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { play } from '../lib/sound';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DROP, FEED, LIFT } from '../lib/motion';
 import { buzz, holdToPick, SNAP } from '../lib/haptics';
@@ -267,7 +268,7 @@ function Playground() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      mm.revert();
+      drop(mm);
     };
   }, []);
 
@@ -331,7 +332,7 @@ function Scribble() {
     ctx.add(() => {
       ScrollTrigger.create({ trigger: root, start: 'top 80%', once: true, onEnter: () => ctx.add(draw) });
     });
-    return () => ctx.revert();
+    return () => drop(ctx);
   }, []);
   return (
     <svg
@@ -401,7 +402,7 @@ export default function Contact() {
     return () => {
       stamp.current = null;
       window.clearTimeout(timer.current);
-      ctx.revert();
+      drop(ctx);
     };
   }, []);
 

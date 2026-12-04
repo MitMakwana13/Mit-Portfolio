@@ -159,7 +159,7 @@ export default function PageCover() {
     gsap.set([blue, pink], { yPercent: 100 });
     gsap.set(marks, { autoAlpha: 0 });
 
-    // The printer is built on the first page change, not on load.
+    // The printer is built once the page has settled (below), or on the first page change if that comes sooner.
     let printer: Printer | null | undefined;
     const st = { head: 0, tail: -0.45, reg: 0 };
     const draw = () => printer?.draw(st);
@@ -169,6 +169,20 @@ export default function PageCover() {
       e.preventDefault();
       printer = null;
     });
+
+    // Build it while the reader is looking at the page, a few seconds after load, so the first
+    // page change doesn't compile shaders in the middle of its own animation. One blank pull
+    // through the hidden canvas warms the GPU pipeline too.
+    let warmTimer = 0;
+    if (!reduce) {
+      const ric = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1));
+      warmTimer = window.setTimeout(() => ric(() => {
+        if (printer !== undefined) return;
+        printer = makePrinter(canvas);
+        printer?.size();
+        draw();
+      }, { timeout: 2000 }), 4000);
+    }
 
     // Lift the clicked project name above the ink.
     const lift = (src: HTMLElement) => {
@@ -324,7 +338,10 @@ export default function PageCover() {
           window.setTimeout(() => play('drum'), 130);
         }),
     });
-    return () => setCover(null);
+    return () => {
+      window.clearTimeout(warmTimer);
+      setCover(null);
+    };
   }, []);
 
   return (

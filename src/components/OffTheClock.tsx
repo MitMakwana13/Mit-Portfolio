@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import type { Draggable } from 'gsap/Draggable';
 import { play } from '../lib/sound';
 import { DROP, LIFT } from '../lib/motion';
@@ -275,8 +276,8 @@ export default function OffTheClock() {
       portrait.removeEventListener('pointerleave', onLeave);
       portrait.removeEventListener('pointerup', onUp);
       portrait.removeEventListener('pointercancel', onUp);
-      mm.revert();
-      ctx.revert();
+      drop(mm);
+      drop(ctx);
     };
   }, []);
 

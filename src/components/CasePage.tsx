@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import type { Case } from '../cases';
 import { cases } from '../cases';
 import { pageReveal } from '../lib/intro';
@@ -146,7 +147,7 @@ export default function CasePage({ c }: { c: Case }) {
 
     return () => {
       alive = false;
-      ctx.revert();
+      drop(ctx);
     };
   }, [c]);
 

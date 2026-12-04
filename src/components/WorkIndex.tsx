@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { risoClass, work, type Work } from '../data';
 import { pageReveal } from '../lib/intro';
@@ -44,28 +45,24 @@ const HOVERLESS = '(max-width: 63.999rem), (hover: none)';
   row scrolls in. The plates run past the top-left edge so moving them never
   shows bare paper.
 */
+// Each plate comes pre-printed at phone size (public/work/phone): the same pixels the live
+// filters make, without a phone re-running an SVG filter and a blend on every tile it paints
+// while the list flies past. Desktop's floating print keeps the live filters.
+const baked = (src: string, plate: 'pink' | 'blue') => src.replace(/^\/work\/(.+)\.\w+$/, `/work/phone/$1-${plate}.webp`);
+
 function InlinePrint({ item }: { item: Work }) {
   return (
     <span data-print="" className="plate relative isolate col-span-12 mt-5 block aspect-[16/10] overflow-hidden rounded-[4px] bg-paper hoverful:hidden">
       <span data-plate="pink" className="absolute -left-3 -top-3 bottom-0 right-0 isolate block translate-x-[8px] translate-y-[6px] bg-paper">
         {item.image ? (
-          <>
-            <img
-              src={item.image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover object-top grayscale contrast-150 brightness-110 ${item.dark ? 'invert' : ''}`}
-            />
-            <span className="absolute inset-0 bg-pink mix-blend-screen" />
-          </>
+          <img src={baked(item.image, 'pink')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
         ) : (
           <TypeCard item={item} plate />
         )}
       </span>
       <span data-plate="blue" className="absolute -left-3 -top-3 bottom-0 right-0 block translate-x-[6.5px] translate-y-[4.5px] mix-blend-multiply">
         {item.image ? (
-          <img src={item.image} alt="" loading="lazy" decoding="async" className={`${risoClass(item)} h-full w-full object-cover object-top`} />
+          <img src={baked(item.image, 'blue')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
         ) : (
           <TypeCard item={item} />
         )}
@@ -118,7 +115,7 @@ export default function WorkIndex() {
     }, section);
     ctxRef.current = ctx;
     return () => {
-      ctx.revert();
+      drop(ctx);
       ctxRef.current = null;
       moveRef.current = null;
     };
@@ -158,7 +155,7 @@ export default function WorkIndex() {
         });
       });
     });
-    return () => mm.revert();
+    return () => drop(mm);
   }, []);
 
   // Every project change is a new pull: the pink drum prints first, the blue plate lands a beat later.

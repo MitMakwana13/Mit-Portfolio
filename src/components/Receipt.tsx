@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import { play } from '../lib/sound';
 import { DROP, FEED } from '../lib/motion';
 
@@ -130,7 +131,7 @@ export default function Receipt() {
       // and the print edge stays roughly in one place on screen.
       mm.add('(max-width: 899px)', () => print(el.querySelector('.rc-stage')!, 'top 70%', 'bottom 70%'));
     }, el);
-    return () => ctx.revert();
+    return () => drop(ctx);
   }, []);
 
   return (

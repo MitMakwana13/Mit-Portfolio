@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop } from '../lib/teardown';
 import InkHero from './InkHero';
 import { pageReveal } from '../lib/intro';
 
@@ -21,7 +22,7 @@ export default function Hero() {
     });
     return () => {
       alive = false;
-      ctx.revert();
+      drop(ctx);
     };
   }, []);
 

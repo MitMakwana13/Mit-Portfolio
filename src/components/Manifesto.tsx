@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { drop, leaving } from '../lib/teardown';
 import { DROP, FEED, REVEAL } from '../lib/motion';
 import { play } from '../lib/sound';
 
@@ -166,8 +167,9 @@ export default function Manifesto() {
       window.clearTimeout(timer);
       alive = false;
       ro.disconnect();
-      ctx?.revert();
-      clear();
+      drop(ctx);
+      // The words go with the page; only restore them when the section stays.
+      if (!leaving()) clear();
     };
   }, []);
 
