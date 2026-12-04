@@ -172,6 +172,71 @@
     --plate-ink: var(--color-blue);
   }
 
+  /*
+    A die-cut sticker. The cutter leaves a paper edge that follows whatever shape the
+    face is (a mask or clip-path on the child), so the edge is four hard paper shadows
+    rather than a border, and the second plate is one more shadow behind them.
+  */
+  .diecut {
+    filter:
+      drop-shadow(2.5px 0 0 var(--color-paper)) drop-shadow(-2.5px 0 0 var(--color-paper))
+      drop-shadow(0 2.5px 0 var(--color-paper)) drop-shadow(0 -2.5px 0 var(--color-paper))
+      drop-shadow(var(--plate-x, 4px) var(--plate-y, 4px) 0 var(--plate-ink, var(--color-pink)));
+  }
+  /* A raffle ticket: a round bite out of each end. */
+  .cut-ticket {
+    -webkit-mask:
+      radial-gradient(circle at 0 50%, #0000 9px, #000 9.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, #0000 9px, #000 9.5px) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 50%, #0000 9px, #000 9.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, #0000 9px, #000 9.5px) right / 51% 100% no-repeat;
+  }
+  /* Pinking shears along the top and bottom edge. */
+  .cut-pinked {
+    -webkit-mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+  }
+  /* A corner folded over: the cut takes the corner, the fold shows its back. */
+  .cut-dogear {
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .cut-dogear::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    background: color-mix(in srgb, var(--color-blue) 28%, var(--color-paper));
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  /* A speech bubble, its tail cut from the same sheet. */
+  .cut-bubble::after {
+    content: "";
+    position: absolute;
+    left: 18%;
+    bottom: -13px;
+    width: 24px;
+    height: 16px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 8% 100%);
+  }
+
+  /* Figures that carry proof get a flat of pink under them, a second pass of the press. */
+  .fig {
+    font-weight: 650;
+    padding: 0 0.12em;
+    margin: 0 -0.04em;
+    background: linear-gradient(var(--color-pink), var(--color-pink)) 0 88% / 100% 0.5em no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
   /* Numbers that carry proof: Pixelify's 5 reads as S, so figures use the sans at tabular width. */
   .pixel-num {
     font-family: var(--font-sans);
