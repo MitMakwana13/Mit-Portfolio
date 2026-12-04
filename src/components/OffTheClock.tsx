@@ -99,8 +99,9 @@ export default function OffTheClock() {
       const pile = el.querySelector<HTMLElement>('.ott-strip')!;
       const cards = gsap.utils.toArray<HTMLElement>('.ott-print', el);
       if (!desk) {
-        // On touch the prints sit in a grid. Hold one to lift it off, drag it about, and when it is
-        // let go it is thrown a little way and springs back to its own place in the grid.
+        // On touch the prints sit in a grid. Hold one to lift it off and drag it about. Let go and it
+        // is thrown a little way and stays where it lands, on top, as it does on a desk.
+        let top = 30;
         const offs = cards.map((card) => {
           const plate = card.firstElementChild as HTMLElement;
           let bx = 0;
@@ -113,7 +114,7 @@ export default function OffTheClock() {
               // Pick it up where it is, even if it was still on its way home.
               bx = (gsap.getProperty(card, 'x') as number) - x;
               by = (gsap.getProperty(card, 'y') as number) - y;
-              card.style.zIndex = '30';
+              card.style.zIndex = String(++top);
               card.dataset.held = '1';
               play('lift');
               gsap.to(card, { scale: 1.06, rotate: 0, duration: 0.35, ease: LIFT, overwrite: 'auto' });
@@ -126,14 +127,17 @@ export default function OffTheClock() {
               const x = gsap.getProperty(card, 'x') as number;
               const y = gsap.getProperty(card, 'y') as number;
               const fling = gsap.utils.clamp(-90, 90);
-              const turn = wide ? 9 : 4.5;
+              // It stays on the table: the throw stops at the section's edges.
+              const minX = -card.offsetLeft;
+              const maxX = el.clientWidth - card.offsetLeft - card.offsetWidth;
+              const minY = -card.offsetTop;
+              const maxY = el.clientHeight - card.offsetTop - card.offsetHeight;
               gsap.to(plate, { '--plate-x': '4px', '--plate-y': '4px', duration: 0.3, ease: DROP, overwrite: 'auto' });
               back = gsap
-                .timeline({ onComplete: () => { card.style.zIndex = ''; } })
-                // The throw carries it on a little, then it springs back into its slot.
-                .to(card, { x: x + fling(vx * 110), y: y + fling(vy * 110), duration: 0.22, ease: LIFT })
-                .to(card, { x: 0, y: 0, duration: 0.85, ease: 'elastic.out(1, 0.7)' })
-                .to(card, { scale: 1, rotate: gsap.utils.random(-turn, turn), duration: 0.9, ease: 'expo.out' }, 0);
+                .timeline()
+                // The throw carries it on a little, and it lands there with a fresh angle.
+                .to(card, { x: gsap.utils.clamp(minX, maxX, x + fling(vx * 110)), y: gsap.utils.clamp(minY, maxY, y + fling(vy * 110)), duration: 0.3, ease: LIFT })
+                .to(card, { scale: 1, rotate: gsap.utils.random(-(wide ? 9 : 4.5), wide ? 9 : 4.5), duration: 0.9, ease: 'expo.out' }, 0);
             },
           });
           return () => {
@@ -327,10 +331,16 @@ export default function OffTheClock() {
         <ul className="ott-strip grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:relative lg:block lg:aspect-[1440/860]">
           {prints.map((p) => (
             // pan-y: a swipe that starts on a print still scrolls; only a held print is dragged.
-            <li key={p.src} className={`ott-print touch-pan-y touch-pinch-zoom select-none [-webkit-touch-callout:none] lg:absolute lg:w-[17.5%] ${p.at}`}>
+            <li key={p.src} className={`ott-print relative touch-pan-y touch-pinch-zoom select-none [-webkit-touch-callout:none] lg:absolute lg:w-[17.5%] ${p.at}`}>
               <div className="plate plate-blue bg-[#fbfaf7] p-2 pb-3 lg:p-2.5 lg:pb-3.5">
                 <Plates name={p.src} alt={p.alt} className="aspect-[4/5] w-full" />
-                <div className="pixel mt-2 flex items-baseline justify-between gap-3 text-[12px] leading-tight lg:text-[13px]">
+                {/* A word too long to share the line with the date ("mesmerised") would run out of the card on
+                    phones under 390px, so there that caption puts its date on a line of its own. */}
+                <div
+                  className={`pixel mt-2 flex items-baseline justify-between gap-3 text-[12px] leading-tight lg:text-[13px] ${
+                    p.note.split(' ').some((w) => w.length > 9) ? 'max-[389px]:flex-col max-[389px]:gap-0.5' : ''
+                  }`}
+                >
                   <span className="text-ink">{p.note}</span>
                   {/* Dates in the sans: Pixelify's 5 reads as an S. */}
                   <span className="pixel-num shrink-0 text-[12px] text-ink/70">{p.date}</span>
