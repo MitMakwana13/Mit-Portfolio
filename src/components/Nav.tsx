@@ -41,19 +41,19 @@ export function SoundToggle() {
   );
 }
 
-// Surat's clock. It shows hours and minutes, ticks on every whole second so the minute flips
+// The local clock, India Standard Time. It shows hours and minutes, ticks on every whole second so the minute flips
 // exactly on time (and resyncs when the tab comes back into view), and the colon blinks to show it's live.
-const suratFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kolkata' });
-function suratNow() {
-  const parts = Object.fromEntries(suratFmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+const istFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kolkata' });
+function istNow() {
+  const parts = Object.fromEntries(istFmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
   return { h: parts.hour, m: parts.minute, odd: Number(parts.second) % 2 === 1 };
 }
-function useSuratTime() {
-  const [time, setTime] = useState(suratNow);
+function useIstTime() {
+  const [time, setTime] = useState(istNow);
   useEffect(() => {
     let id = 0;
     const tick = () => {
-      setTime(suratNow());
+      setTime(istNow());
       id = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
     };
     const resync = () => {
@@ -71,7 +71,7 @@ function useSuratTime() {
   return time;
 }
 
-function Clock({ time }: { time: ReturnType<typeof suratNow> }) {
+function Clock({ time }: { time: ReturnType<typeof istNow> }) {
   return (
     // Digits in the sans: Pixelify's 5 reads as S, so 03:55 would print as "03 SS".
     <time className="pixel-num" aria-label={`${time.h}:${time.m}`}>
@@ -114,7 +114,7 @@ const pill =
 const safeTop = 'max(var(--edge),env(safe-area-inset-top))';
 
 export default function Nav() {
-  const time = useSuratTime();
+  const time = useIstTime();
   const links = linksFor(usePath());
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -272,10 +272,10 @@ export default function Nav() {
         <a href={RESUME} target="_blank" rel="noopener noreferrer" className={`${pill} !bg-ink !text-paper shadow-[0_0_0_2px_#f1f0ec] hover:!bg-pink hover:!text-ink`}>
           Resume
         </a>
-        <span className={`${pill} pixel !font-normal gap-2 max-lg:!hidden`} title="Local time in Surat, India">
+        <span className={`${pill} pixel !font-normal gap-2 max-lg:!hidden`} title="Local time in India">
           <LiveDot />
           <span>
-            Surat <Clock time={time} />
+            India <Clock time={time} />
           </span>
         </span>
       </nav>
@@ -293,7 +293,7 @@ export default function Nav() {
 
       {/*
         Phones: a full sheet of paper, the links set big in the display face with
-        their numbers in the machine voice, and Surat's clock at the foot, where
+        their numbers in the machine voice, and the local clock at the foot, where
         the desktop bar shows it. It sits behind the name and the Close button.
       */}
       <div
@@ -329,10 +329,10 @@ export default function Nav() {
           </div>
         </nav>
 
-        <p data-menu-line="" className="pixel mt-auto flex items-center gap-2 pt-10 text-[15px] text-ink" title="Local time in Surat, India">
+        <p data-menu-line="" className="pixel mt-auto flex items-center gap-2 pt-10 text-[15px] text-ink" title="Local time in India">
           <LiveDot />
           <span>
-            Surat, India <Clock time={time} />
+            India <Clock time={time} />
           </span>
         </p>
       </div>

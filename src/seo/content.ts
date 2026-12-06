@@ -27,7 +27,7 @@ const section = (id: string | undefined, ...blocks: Block[]): Block => ({ t: 'se
 
 export const contactBlocks = (): Block[] => [
   h(2, 'Contact'),
-  p('Open to full-time and contract roles, available globally. Based in Surat, India (UTC+5:30).'),
+  p('Open to full-time and contract roles, available globally. Based in India (UTC+5:30).'),
   ul([
     ['Email: ', { text: EMAIL, href: `mailto:${EMAIL}` }],
     ['LinkedIn: ', { text: 'linkedin.com/in/mitmakwana', href: LINKEDIN }],
@@ -47,7 +47,7 @@ export function homeBlocks(): Block[] {
   return [
     section(
       'top',
-      h(1, `${NAME}, AI engineer in Surat, India`),
+      h(1, `${NAME}, AI engineer in India`),
       // One voice, the site's own first person, and the pitch said once.
       p("I turn business problems into AI and software that pays for itself, and I switch it off when it doesn't."),
       p(

@@ -21,7 +21,7 @@ export const answers: Answer[] = [
   {
     q: 'Who is Mit Makwana?',
     a: [
-      'Mit Makwana is an AI engineer in Surat, India, who turns business problems into AI and software that pays for itself. ',
+      'Mit Makwana is an AI engineer in India who turns business problems into AI and software that pays for itself. ',
       'He is studying for an MSc in Artificial Intelligence at AURO University and is building toward AI leadership, with Chief AI Officer as the long-term goal.',
     ],
   },
@@ -37,7 +37,7 @@ export const answers: Answer[] = [
     a: [
       'His main production system is ',
       { text: '99 Care OS', href: '/work/99-care' },
-      `, which a Surat home-care agency has run on for six months: 91 invoices for 38 clients, ₹3.45 lakh in deposits tracked, 116 caregivers and 26 active clients in one system, and about 4.5 hours of billing work saved a month (an estimate). `,
+      `, which a home-care agency has run on for six months: 91 invoices for 38 clients, ₹3.45 lakh in deposits tracked, 116 caregivers and 26 active clients in one system, and about 4.5 hours of billing work saved a month (an estimate). `,
       `He has also designed and built ${sites} client websites, and co-built `,
       { text: 'AEGISOPS', href: '/work/aegisops' },
       ', an incident-recovery co-pilot whose safety-constrained PPO recovered 94% of 100 holdout incidents in simulation, on par with the runbook’s 92%.',
@@ -49,7 +49,7 @@ export const answers: Answer[] = [
   },
   {
     q: 'Where is he based, and in what time zone?',
-    a: ['He is based in Surat, Gujarat, India, on India Standard Time (UTC+5:30). ', 'He works remotely and is available globally.'],
+    a: ['He is based in Gujarat, India, on India Standard Time (UTC+5:30). ', 'He works remotely and is available globally.'],
   },
   {
     q: 'Is he available, and for what kind of roles?',

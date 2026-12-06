@@ -9,19 +9,19 @@ import { cases, caseBySlug } from '../cases';
 import type { Case } from '../cases';
 
 export const NAME = 'Mit Makwana';
-// The resume's own headline: "AI Engineer · Building toward AI leadership (CAIO path) · Surat, India".
+// The resume's own headline: "AI Engineer · Building toward AI leadership (CAIO path)".
 export const JOB_TITLE = 'AI Engineer';
 export const SUMMARY =
   'AI engineer who turns business problems into AI and software that pays for itself. A home-care agency has run its operations on his system for six months, and he has designed and built seven client websites. He decides where AI is worth it: he costs features before building, keeps people in charge of risky decisions, and reports results honestly. Working toward AI leadership, with Chief AI Officer as the long-term goal.';
 
 export const HOME_TITLE = 'Mit Makwana, AI Engineer · AI and software that pays for itself';
 export const HOME_DESCRIPTION =
-  'Mit Makwana is an AI engineer in Surat, India, who builds AI and software that pays for itself. His 99 Care OS has run a home-care agency for six months.';
+  'Mit Makwana is an AI engineer in India who builds AI and software that pays for itself. His 99 Care OS has run a home-care agency for six months.';
 
 /** A social card or page image. Width and height are left out when they are not known. */
 export type PageImage = { url: string; width?: number; height?: number; alt: string };
 
-export const OG_IMAGE: PageImage = { url: `${SITE}/og-image.png`, width: 1200, height: 630, alt: 'Mit Makwana, AI engineer in Surat, printed in blue and pink riso ink' };
+export const OG_IMAGE: PageImage = { url: `${SITE}/og-image.png`, width: 1200, height: 630, alt: 'Mit Makwana, AI engineer, printed in blue and pink riso ink' };
 
 /*
   What each case screenshot in public/work/ actually shows, and its real pixel

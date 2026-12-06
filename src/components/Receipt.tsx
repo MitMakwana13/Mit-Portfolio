@@ -146,7 +146,7 @@ export default function Receipt() {
             </h2>
             <div className="mt-10 grid max-w-[46ch] gap-5 text-[clamp(17px,1.2vw,21px)] leading-[1.55]">
               <p>
-                99 Care sends caregivers into families' homes across Surat. The business ran on WhatsApp chats, notebooks and memory: who is with
+                99 Care sends caregivers into families' homes across the city. The business ran on WhatsApp chats, notebooks and memory: who is with
                 which family, who paid a deposit, what each client owes.
               </p>
               <p>
@@ -184,7 +184,7 @@ export default function Receipt() {
                   <div className="rc-paper perforated relative bg-[#fbfaf7] px-7 pb-8 pt-8 text-ink">
                     <div className="pixel text-[14px] leading-[1.5] 2xl:text-[15px] 2xl:leading-[1.6]">
                       <p className="text-center text-[22px] font-semibold text-blue">99 CARE OS</p>
-                      <p className="text-center">Home-care agency, Surat</p>
+                      <p className="text-center">Home-care agency, India</p>
                       <p className="text-center">Live in production, 6 months</p>
                       <p className="my-3 overflow-hidden whitespace-nowrap text-ink/70" aria-hidden="true">
                         {'- '.repeat(40)}

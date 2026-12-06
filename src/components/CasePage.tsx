@@ -18,7 +18,7 @@ const dots = (color: string, size = 14) => ({
   backgroundSize: `${size}px ${size}px`,
 });
 
-// "Home care, Surat" reads mid-sentence as "home care, Surat": lower only the first letter, so place names keep their capital.
+// "Home care, India" reads mid-sentence as "home care, India": lower only the first letter, so place names keep their capital.
 // An acronym at the start ("AI ...") is left as it is.
 const sentenceCase = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 

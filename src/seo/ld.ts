@@ -26,7 +26,7 @@ export function person() {
     url: SITE,
     email: `mailto:${EMAIL}`,
     image: OG_IMAGE.url,
-    address: { '@type': 'PostalAddress', addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' },
+    address: { '@type': 'PostalAddress', addressRegion: 'Gujarat', addressCountry: 'IN' },
     sameAs: [LINKEDIN, GITHUB],
     // The toolkit, plus the strategy skills the resume lists under AI leadership.
     knowsAbout: [

@@ -37,10 +37,10 @@ export const cases: Case[] = [
     slug: '99-care',
     name: '99 Care OS',
     kind: 'Operations platform',
-    field: 'Home care, Surat',
+    field: 'Home care, India',
     lede: 'A home-care agency ran on WhatsApp chats, notebooks and memory. I built the one system that now follows each client from the first message to the monthly bill.',
     meta: [
-      ['Client', '99 Care, Surat'],
+      ['Client', '99 Care'],
       ['Role', 'Solo, from design to deployment'],
       ['When', 'March to November 2026'],
       ['Status', 'Billing runs on it since May 2026'],

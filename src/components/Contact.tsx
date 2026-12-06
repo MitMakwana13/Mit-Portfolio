@@ -474,8 +474,9 @@ export default function Contact() {
               style={REST}
             >
               {/* On touch there is no hover, so the email keeps a thin rule under it to say "this is a link".
-                  The padding makes it at least a 44px target; the negative margin and content-box origin keep the look. */}
-              <a href={`mailto:${EMAIL}`} className="ink-link display -my-[max(8px,calc(23px-0.5em))] w-fit break-all py-[max(8px,calc(23px-0.5em))] [background-origin:content-box] text-[clamp(26px,4.6vw,88px)] max-lg:text-[7vw] !leading-[1] text-ink [@media(hover:none)]:[background-size:100%_0.08em]">
+                  The padding makes it at least a 44px target; the negative margin and content-box origin keep the look.
+                  The address never breaks: it is about 11.6em wide, so 80px is the most the flyer's 1040px holds on one line. */}
+              <a href={`mailto:${EMAIL}`} className="ink-link display -my-[max(8px,calc(23px-0.5em))] w-fit whitespace-nowrap py-[max(8px,calc(23px-0.5em))] [background-origin:content-box] text-[clamp(26px,4.6vw,80px)] max-lg:text-[7vw] !leading-[1] text-ink [@media(hover:none)]:[background-size:100%_0.08em]">
                 {EMAIL}
               </a>
               {/* A rubber stamp, inked blue: two rules round the word, pressed in at a slant. */}
@@ -512,7 +513,7 @@ export default function Contact() {
           </div>
 
           <footer className="flex flex-col gap-2 border-t-2 border-ink/25 pt-5 text-[15px] leading-[1.45] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <p className="text-pretty">Designed and built by Mit Makwana in Surat, 2026.</p>
+            <p className="text-pretty">Designed and built by Mit Makwana, 2026.</p>
             <p className="pixel text-pretty">Printed in two inks: blue and fluorescent pink.</p>
           </footer>
         </div>

@@ -73,7 +73,7 @@ const nav = () =>
 
 export function pageBody(m: RouteMeta): string {
   const blocks = m.kind === 'home' ? homeBlocks() : m.kind === 'case' && m.case ? caseBlocks(m.case) : notFoundBlocks();
-  return `<div id="prerender">\n<header>${nav()}</header>\n<main>\n${toHtml(blocks)}\n</main>\n<footer><p>${NAME}, ${JOB_TITLE}, Surat, India. <a href="mailto:${EMAIL}">${EMAIL}</a></p></footer>\n</div>`;
+  return `<div id="prerender">\n<header>${nav()}</header>\n<main>\n${toHtml(blocks)}\n</main>\n<footer><p>${NAME}, ${JOB_TITLE}, India. <a href="mailto:${EMAIL}">${EMAIL}</a></p></footer>\n</div>`;
 }
 
 const SEO_BLOCK = /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/;
@@ -135,7 +135,7 @@ export function llms(): string {
   const lines = [
     `# ${NAME}`,
     '',
-    `> ${NAME} is an AI engineer in Surat, India, who turns business problems into AI and software that pays for itself. He builds real systems end to end, and is working toward AI leadership, with Chief AI Officer as the long-term goal.`,
+    `> ${NAME} is an AI engineer in India who turns business problems into AI and software that pays for itself. He builds real systems end to end, and is working toward AI leadership, with Chief AI Officer as the long-term goal.`,
     '',
     SUMMARY.replace(/^AI engineer who turns business problems into AI and software that pays for itself\. /, '').replace(/ Working toward AI leadership.*$/, ''),
     '',

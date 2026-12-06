@@ -27,7 +27,7 @@ export const work: Work[] = [
   {
     name: '99 Care OS',
     kind: 'Operations platform',
-    field: 'Home care, Surat',
+    field: 'Home care, India',
     note: 'Clients, 116 caregivers, deposits, billing and WhatsApp in one system. Live for six months.',
     href: '/work/99-care',
     linkLabel: 'Read the case study',
@@ -150,7 +150,7 @@ export const principles = [
 ];
 
 export const log = [
-  { when: '2026 – now', what: 'Freelance AI and full-stack developer', where: 'Surat, remote', detail: '99 Care OS and seven client websites.' },
+  { when: '2026 – now', what: 'Freelance AI and full-stack developer', where: 'India, remote', detail: '99 Care OS and seven client websites.' },
   { when: 'Aug 2025 – now', what: 'MSc Artificial Intelligence', where: 'AURO University', detail: 'Deep learning, NLP, computer vision, AI ethics.' },
   { when: 'Jan – Apr 2025', what: 'AI and ML intern', where: 'Peanut Square LLP', detail: 'ML models and NLP pipelines in production web apps. Cut manual processing by about 60%.' },
   { when: '2022 – 2025', what: 'BSc Information Technology', where: 'AURO University', detail: 'Software development, algorithms, databases.' },
