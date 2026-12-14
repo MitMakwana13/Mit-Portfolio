@@ -8,9 +8,9 @@ type Piece = string | { img: string; tint: 'blue' | 'pink' };
 
 const text: Piece[] = [
   'I build AI where it pays for itself',
-  { img: '/work/99care.jpg', tint: 'pink' },
+  { img: '/work/chip-99care.webp', tint: 'pink' },
   "and turn it off where it doesn't. Every feature gets a price before it gets code. People keep the final say on anything risky",
-  { img: '/work/shivam-caterers.jpg', tint: 'blue' },
+  { img: '/work/chip-shivam-caterers.webp', tint: 'blue' },
   'and the numbers I report are the numbers in the database.',
 ];
 
@@ -73,8 +73,12 @@ export default function Manifesto() {
       const base = p.getBoundingClientRect();
       const pieces = Array.from(p.querySelectorAll<HTMLElement>('.mf-piece'));
       const lines: { top: number; bottom: number; left: number; right: number; idx: number[] }[] = [];
+      // Every box is measured here, once, before any style changes: reading a box after a write forces
+      // the browser to lay the page out again, and doing that per word is what made this slow on phones.
+      const rects = new Map<Element, DOMRect>();
       pieces.forEach((el, k) => {
         const r = el.getBoundingClientRect();
+        rects.set(el, r);
         const top = r.top - base.top;
         const line = lines.find((l) => Math.abs(l.top - top) < r.height * 0.5);
         if (line) {
@@ -96,7 +100,7 @@ export default function Manifesto() {
         const words = l.idx.map((k) => pieces[k]).filter((el) => el.classList.contains('mf-word'));
         const chips = l.idx.map((k) => pieces[k]).filter((el) => el.classList.contains('mf-chip'));
         words.forEach((el) => {
-          const r = el.getBoundingClientRect();
+          const r = rects.get(el)!;
           setScreen(el, r.left - base.left, r.top - base.top);
           ink(el, TINT);
         });
